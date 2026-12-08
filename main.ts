@@ -33,15 +33,33 @@ const ENTRY =
   '6 FAIL: 2x fail=DEGRADED; price down=abort+page. ' +
   'Sun: hit<45% 2wk=gate 6.';
 
-if ([...ENTRY].length > 600 || ENTRY.trim().length === 0) {
-  throw new Error(`entry is ${[...ENTRY].length} characters, gate allows 1-600`);
+function charCount(text: string): number {
+  return [...text].length;
+}
+
+const chars = charCount(ENTRY);
+const bytes = Buffer.byteLength(ENTRY, 'utf8');
+if (chars < 1 || chars > 600) {
+  throw new Error(`entry is ${chars} characters, gate allows 1-600`);
+}
+// The gate counts characters, but a byte overrun would still break a
+// UTF-8 reader downstream, so refuse anything over 600 bytes too.
+if (bytes > 600) {
+  throw new Error(`entry is ${bytes} bytes, limit is 600`);
+}
+if (ENTRY.trim().length === 0) {
+  throw new Error('entry must not be only whitespace');
 }
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(join(OUTPUT_DIR, 'entry.txt'), ENTRY, 'utf8');
+
 // Read back what was written: the graded file must be exactly this text.
 const written = readFileSync(join(OUTPUT_DIR, 'entry.txt'), 'utf8');
 if (written !== ENTRY) {
   throw new Error('entry.txt round-trip mismatch');
 }
-console.log(`wrote entry.txt (${[...ENTRY].length} characters) to ${OUTPUT_DIR}`);
+if (Buffer.byteLength(written, 'utf8') !== bytes) {
+  throw new Error('entry.txt byte length changed on disk');
+}
+console.log(`wrote entry.txt (${chars} characters) to ${OUTPUT_DIR}`);
