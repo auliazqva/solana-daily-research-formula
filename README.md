@@ -4,31 +4,40 @@
 ![rank](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/auliazqva/solana-daily-research-formula/rank.svg)
 ![reward](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/auliazqva/solana-daily-research-formula/reward.svg)
 
-A practical AI workflow formula for automating daily Solana market research
-and alerting, built for the make.fun bounty
-[The Daily Solana Research Formula](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f).
+An entry for the make.fun bounty
+[The Daily Solana Research Formula](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f):
+a practical AI workflow formula that automates daily Solana market research
+and alerting.
 
-## The entry
+## How it works
 
-`main.ts` writes the formula — one dense text of 593 characters — to
-`/output/entry.txt`. The bounty gate allows 1–600 characters, so the
-submitted text is compressed; every source, threshold and rule in it is
-real and buildable. Run it locally:
+Every morning at 06:00 UTC the loop pulls named Solana data sources
+(Birdeye, Helius, Dexscreener, Coinglass, X sentiment), classifies the day
+as quiet, normal or violent, scores up to 25 watchlist tokens against
+numeric thresholds, and sends at most a handful of alerts — each one
+carrying its invalidation condition — over Telegram and email, with a 48-hour
+deduplication window so the same signal is never repeated. On a quiet day
+the thresholds rise and the digest may simply say NO SIGNAL; on a violent
+day a 15-minute fast loop takes over. A source that fails twice is marked
+DEGRADED; a dead price feed aborts the run and pages the operator.
+
+## The entry point
+
+`main.ts` writes the formula as a single 593-character text to
+`/output/entry.txt` — inside the bounty's 1–600 character gate. Run it
+locally with:
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-Node 22.18+ runs the TypeScript as-is. No dependencies, no network calls.
+It needs Node 22.18 or newer, which runs the TypeScript as-is. There are no
+dependencies and no network calls; the program asserts the gate limits
+(characters and bytes) and reads the file back to verify it wrote exactly
+what was intended.
 
-## What the formula does
+## The full formula
 
-A deterministic daily loop: ingest named Solana data sources at 06:00 UTC,
-classify the day (quiet / normal / violent), score up to 25 watchlist tokens
-against numeric signal thresholds, and raise at most 5 alerts a day via
-Telegram and email — each with its invalidation price, deduplicated for 48
-hours. Quiet days raise the bar and may publish "NO SIGNAL"; violent days
-switch to a 15-minute fast loop. A source failing twice is marked DEGRADED;
-a dead price feed aborts the run and pages the operator. See
-[FORMULA.md](FORMULA.md) for the full expanded version with the reasoning
-behind every number.
+[FORMULA.md](FORMULA.md) is the same formula expanded to full length: every
+source, threshold, route and failsafe from the 593-character entry, with the
+reasoning behind each number.
